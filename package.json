@@ -1,1 +1,19 @@
-{"description":"大肥鱼的海底世界启动器","main":"main.js","name":"dafeiyu-launcher","version":"1.0.0"}
+{
+  "name": "jingluo-xingzhou-launcher",
+  "version": "1.0.0",
+  "description": "鲸落星洲 Minecraft 服务器专属启动器：一键进服、增量同步、皮肤预览与自更新",
+  "main": "main.js",
+  "author": "Clariseprime",
+  "homepage": "https://github.com/Clariseprime/jingluo-xingzhou-launcher",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Clariseprime/jingluo-xingzhou-launcher.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Clariseprime/jingluo-xingzhou-launcher/issues"
+  },
+  "keywords": ["minecraft", "launcher", "electron", "forge"],
+  "scripts": {
+    "start": "electron ."
+  }
+}
