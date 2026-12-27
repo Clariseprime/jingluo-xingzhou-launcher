@@ -15,7 +15,7 @@ A dedicated Minecraft server launcher built for friends · One click to play, ze
 ![Forge](https://img.shields.io/badge/Forge-47.4.20-1E2D4D?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white)
 
-[简体中文](README.md) · [English](README.en.md)
+[简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [Français](README.fr.md)
 
 [**⬇️ Download Latest**](https://github.com/Clariseprime/jingluo-xingzhou-launcher/releases/latest) · [Changelog](CHANGELOG.md) · [Report an Issue](https://github.com/Clariseprime/jingluo-xingzhou-launcher/issues)
 

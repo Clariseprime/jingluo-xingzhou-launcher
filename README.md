@@ -8,7 +8,7 @@
 
 为朋友而做的 Minecraft 服务器专属启动器 · 一键进服，零配置
 
-[简体中文](README.md) · [English](README.en.md)
+[简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [Français](README.fr.md)
 
 [![Release](https://img.shields.io/github/v/release/Clariseprime/jingluo-xingzhou-launcher?style=flat-square&color=2ea44f)](https://github.com/Clariseprime/jingluo-xingzhou-launcher/releases)
 [![Downloads](https://img.shields.io/github/downloads/Clariseprime/jingluo-xingzhou-launcher/total?style=flat-square&color=blue)](https://github.com/Clariseprime/jingluo-xingzhou-launcher/releases)
