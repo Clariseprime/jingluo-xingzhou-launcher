@@ -27,6 +27,68 @@ Jingluo Xingzhou ist ein kleiner Minecraft-Server für Freunde. Das Mühsamste i
 - **Offline-Login** (Whitelist)
 - **Netzwerkoptimierung** und Multi-Route
 
----
+## ⬇️ Schnellstart
 
-> Full documentation: [简体中文](https://github.com/Clariseprime/jingluo-xingzhou-launcher/blob/main/README.md#readme) · [English](https://github.com/Clariseprime/jingluo-xingzhou-launcher/blob/main/README.en.md#readme)
+1. Windows-Paket von [Releases](https://github.com/Clariseprime/jingluo-xingzhou-launcher/releases/latest) herunterladen
+2. In einen beliebigen Ordner entpacken (Sonderzeichen im Pfad vermeiden)
+3. Doppelklick auf `JingluoXingzhouLauncher.exe`
+4. Spielernamen eingeben und spielen — der erste Start synchronisiert alles automatisch
+
+> Der Server ist Whitelist-only. Bitte den Besitzer kontaktieren.
+
+## 🧭 Funktionsweise
+
+```mermaid
+flowchart LR
+    A[Launcher<br/>Electron] -->|manifest.json| B[Update-Server]
+    B -->|inkrementeller Download| A
+    A -->|startet| C[Minecraft 1.20.1<br/>Forge 47.4.20]
+```
+
+1. Beim Start `manifest.json` laden und SHA-256 jeder Datei vergleichen
+2. Nur fehlende oder geänderte Dateien laden, mit Fallback-Quellen
+3. Startparameter (Speicher, JVM, Ordner) zusammenstellen und Spiel starten
+4. Der Launcher aktualisiert sich selbst über `launcher-manifest.json`
+
+## 🛠 Technik
+
+| Komponente | Zweck |
+|---|---|
+| Electron | Desktop-Shell |
+| Node.js | Synchronisierung, Prüfung, Prozesse |
+| skinview3d | 3D-Skin-Rendering |
+| sing-box / WARP | Netzwerktunnel |
+
+## 📦 Selbst hosten
+
+```bash
+git clone https://github.com/Clariseprime/jingluo-xingzhou-launcher.git
+cd jingluo-xingzhou-launcher
+npm install
+npm start
+```
+
+`SERVER` und `UPDATE_BASES` in `main.js` auf den eigenen Server zeigen lassen. Spiel, Mods und Skins sind nicht enthalten.
+
+## ❓ FAQ
+
+<details>
+<summary><b>Wie lange dauert der erste Download?</b></summary>
+
+Hängt von der Verbindung ab. Nur beim ersten Mal; danach werden nur Änderungen in Sekunden synchronisiert.
+</details>
+
+<details>
+<summary><b>Virenscanner meckert?</b></summary>
+
+Nicht signiert, Fehlalarme möglich. Ausnahme hinzufügen; der Code ist offen und prüfbar.
+</details>
+
+## 🗺 Roadmap
+
+- [x] Ein Klick und inkrementelle Synchronisierung
+- [x] Selbst-Update
+- [x] 3D-Skin-Vorschau
+- [ ] NSIS-Installer
+- [ ] Screenshots und Welt-Backups
+- [ ] Mehrere Server
