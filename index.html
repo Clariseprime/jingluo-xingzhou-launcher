@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>鲸落星洲</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+  html, body { height:100%; background:transparent; overflow:hidden; }
+  body { color:#fff; user-select:none; padding:0; }
+  #app { position:relative; height:100vh; border-radius:18px; overflow:hidden; background:url(bg.jpg) center/100% 100% no-repeat; border:1px solid rgba(255,255,255,.35); box-shadow:inset 0 0 0 1px rgba(10,40,70,.25); }
+  .drag { -webkit-app-region:drag; }
+  button, input, select, .nodrag { -webkit-app-region:no-drag; }
+  button { cursor:pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid #ffd166; outline-offset:2px; }
+
+  .titlebar { position:absolute; top:0; left:0; right:0; height:110px; display:flex; justify-content:space-between; align-items:flex-start; padding:22px 26px; }
+  .brand { display:flex; align-items:center; gap:14px; cursor:pointer; }
+  .brand img { width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 10px rgba(0,40,80,.45)); }
+  .brand h1 { font-size:46px; letter-spacing:4px; color:#fff; text-shadow:2px 0 0 #14467e,-2px 0 0 #14467e,0 2px 0 #14467e,0 -2px 0 #14467e,2px 2px 0 #14467e,-2px -2px 0 #14467e,2px -2px 0 #14467e,-2px 2px 0 #14467e,0 6px 14px rgba(0,40,80,.5); }
+  .brand .ver { margin-top:4px; font-size:15px; font-weight:600; color:#fff; text-shadow:0 1px 4px rgba(0,40,80,.8),0 0 10px rgba(0,40,80,.5); letter-spacing:.5px; }
+  .winbtns { display:flex; align-items:center; gap:2px; padding:6px 10px; border-radius:999px; background:rgba(8,34,58,.48); border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(3px); }
+  .winbtns button { width:40px; height:32px; border:none; border-radius:999px; background:transparent; color:#fff; font-size:16px; transition:background .12s; }
+  .winbtns button:hover { background:rgba(255,255,255,.18); }
+  .winbtns button:active { background:rgba(255,255,255,.3); }
+  .winbtns .sep { width:1px; height:20px; background:rgba(255,255,255,.3); margin:0 4px; }
+
+  .bottom { position:absolute; left:0; right:0; bottom:0; padding:0 26px 24px; display:flex; align-items:flex-end; justify-content:space-between; gap:18px; }
+  .leftcol { display:flex; flex-direction:column; gap:12px; }
+  .statuspill { display:flex; align-items:center; gap:10px; padding:10px 18px; border-radius:999px; background:rgba(8,34,58,.48); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(3px); font-size:15px; color:#eaf6ff; transition:background .12s; text-align:left; }
+  .statuspill:hover { background:rgba(12,48,80,.80); }
+  .dot { width:10px; height:10px; border-radius:50%; background:#888; flex:none; }
+  .dot.on { background:#4ade80; box-shadow:0 0 10px #4ade80; }
+  .dot.off { background:#f87171; box-shadow:0 0 10px #f87171; }
+  .statuspill .sep { width:1px; height:18px; background:rgba(255,255,255,.3); }
+  .bars { display:inline-flex; align-items:flex-end; gap:2px; height:14px; }
+  .bars i { width:4px; border-radius:1px; background:#4ade80; display:block; }
+  .bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:8px}.bars i:nth-child(3){height:11px}.bars i:nth-child(4){height:14px}
+  .bars.bad i { background:#f87171; }
+  .bars.mid i { background:#fbbf24; }
+  .netdetail { display:none; padding:14px 18px; border-radius:16px; background:rgba(8,34,58,.48); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(4px); font-size:14px; color:#bcdcf2; line-height:2; min-width:250px; }
+  .netdetail b { color:#fff; float:right; font-variant-numeric:tabular-nums; margin-left:30px; }
+  .grade { display:inline-flex; width:26px; height:26px; border-radius:8px; align-items:center; justify-content:center; font-weight:800; color:#3a1e00; background:linear-gradient(180deg,#ffc46b,#ff9435); margin-right:6px; vertical-align:-6px; }
+  .grade.bad { background:linear-gradient(180deg,#fca5a5,#ef4444); color:#fff; }
+
+  .profile { display:flex; gap:9px; }
+  .namebox { display:flex; align-items:center; gap:9px; padding:7px 14px 7px 8px; border-radius:999px; background:rgba(8,34,58,.48); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(3px); }
+  .avatar { width:34px; height:34px; border-radius:9px; background:linear-gradient(180deg,#e8b98a 0 55%,#7a4a21 55% 72%,#3b6ea5 72%); border:2px solid rgba(255,255,255,.5); flex:none; position:relative; }
+  .avatar { background-size:cover; image-rendering:pixelated; }
+  #username { width:96px; border:none; background:transparent; color:#fff; font-size:17px; font-weight:600; outline:none; }
+  #username::placeholder { color:#9fc6da; font-size:15px; font-weight:400; }
+  .pencil { color:#cfe8f5; font-size:16px; }
+  .membox { display:flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px; background:rgba(8,34,58,.48); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(3px); font-size:15px; }
+  .memwrap { position:relative; }
+  .memlabels { display:flex; flex-direction:column; align-items:flex-start; line-height:1.15; }
+  .memlabels small { font-size:10px; color:#9fc6da; letter-spacing:2px; }
+  #memBtn { color:#fff; cursor:pointer; transition:background .12s; }
+  #memBtn:hover { background:rgba(16,60,100,.80); }
+  #memText { font-weight:700; font-variant-numeric:tabular-nums; }
+  .chev { font-size:11px; color:#9fc6da; }
+  .memmenu { display:none; position:absolute; bottom:calc(100% + 10px); left:50%; transform:translateX(-50%); width:168px; padding:8px; border-radius:16px; background:rgba(8,34,58,.48); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(5px); box-shadow:0 16px 40px rgba(0,20,40,.55); z-index:6; }
+  .memmenu button { display:flex; justify-content:space-between; align-items:center; width:100%; padding:10px 14px; border:none; border-radius:11px; background:transparent; color:#eaf6ff; font-size:16px; font-weight:600; transition:background .1s; }
+  .memmenu button small { color:#93bcd2; font-size:12px; font-weight:400; }
+  .memmenu button:hover { background:rgba(255,180,84,.18); }
+  .memmenu button.sel { background:linear-gradient(180deg,rgba(255,196,107,.35),rgba(255,148,53,.35)); color:#ffd9a3; }
+  .memmenu button.sel small { color:#ffd9a3; }
+
+  #launch { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); width:310px; height:72px; border:2px solid #ffe9a8; border-radius:16px; font-size:30px; font-weight:800; letter-spacing:4px; text-indent:4px; color:#4a2c00; background:linear-gradient(180deg,rgba(255,226,122,.80),rgba(255,181,46,.80) 55%,rgba(255,157,28,.80)); box-shadow:0 6px 0 #c77400,0 14px 30px rgba(0,30,60,.45),inset 0 2px 0 rgba(255,255,255,.8); transition:transform .1s, box-shadow .1s, filter .1s; display:flex; align-items:center; justify-content:center; gap:14px; }
+  #launch .play { width:0; height:0; border-left:20px solid #173a5e; border-top:13px solid transparent; border-bottom:13px solid transparent; flex:none; }
+  #launch:hover:not(:disabled) { filter:brightness(1.06); transform:translateX(-50%) translateY(-2px); box-shadow:0 8px 0 #c77400,0 18px 34px rgba(0,30,60,.5),inset 0 2px 0 rgba(255,255,255,.8); }
+  #launch:active:not(:disabled) { transform:translateX(-50%) translateY(3px); box-shadow:0 3px 0 #c77400,0 8px 18px rgba(0,30,60,.45),inset 0 2px 0 rgba(255,255,255,.8); }
+  #launch:disabled { filter:grayscale(.5) brightness(.88); cursor:default; }
+
+  .rightcol { display:flex; flex-direction:column; align-items:flex-end; gap:7px; }
+  .rightrow { display:flex; gap:12px; }
+  .vertext { font-size:12px; color:#fff; text-shadow:0 1px 5px rgba(0,30,60,.9); letter-spacing:1px; padding-right:6px; }
+  .ghost { position:relative; }
+  .ghost .badge { display:none; animation:pulse 1s infinite; position:absolute; top:-5px; right:-3px; width:13px; height:13px; border-radius:50%; background:#ff5a3c; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.4); }
+  .ghost.hasupdate .badge { display:block; }
+  .ghost { display:flex; align-items:center; gap:9px; padding:14px 24px; border-radius:999px; border:1px solid rgba(255,255,255,.4); background:rgba(8,34,58,.48); backdrop-filter:blur(3px); color:#fff; font-size:17px; letter-spacing:1px; transition:background .12s, transform .1s; }
+  .ghost:hover:not(:disabled) { background:rgba(16,60,100,.80); transform:translateY(-1px); }
+  .ghost:active:not(:disabled) { transform:translateY(1px); }
+  .ghost:disabled { opacity:.5; cursor:default; }
+
+  #progressWrap { display:none; position:absolute; left:50%; bottom:112px; transform:translateX(-50%); width:520px; max-width:70vw; padding:14px 20px; border-radius:16px; background:rgba(8,34,58,.48); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(4px); }
+  .bar { height:10px; border-radius:999px; background:rgba(255,255,255,.18); overflow:hidden; }
+  .bar > div { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#ffc46b,#ff9435); transition:width .35s; }
+  #progressText { margin-top:8px; font-size:13px; color:#dceef7; font-variant-numeric:tabular-nums; text-align:center; }
+
+  .popover { display:none; position:absolute; z-index:5; padding:20px 22px; border-radius:18px; background:rgba(8,34,58,.48); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(5px); font-size:14px; line-height:1.9; color:#dceef7; box-shadow:0 18px 44px rgba(0,20,40,.5); }
+  .popover h3 { font-size:18px; margin-bottom:8px; color:#fff; letter-spacing:2px; }
+  #settingsPop { top:76px; right:26px; width:290px; }
+  #introPop { top:128px; left:26px; width:340px; }
+  .popover .close { position:absolute; top:10px; right:14px; border:none; background:transparent; color:#9fc6da; font-size:16px; }
+  #skinModal { display:none; position:absolute; inset:0; z-index:20; background:rgba(4,18,32,.55); backdrop-filter:blur(3px); align-items:center; justify-content:center; }
+  .skinbox { width:920px; max-width:94vw; height:560px; max-height:92vh; display:flex; border-radius:22px; overflow:hidden; background:rgba(8,34,58,.72); border:1px solid rgba(255,255,255,.35); backdrop-filter:blur(10px); box-shadow:0 30px 70px rgba(0,15,35,.6); }
+  .skinleft { width:320px; flex:none; display:flex; flex-direction:column; align-items:center; padding:22px 18px; background:rgba(4,22,38,.45); }
+  .skinleft h3 { font-size:20px; letter-spacing:3px; }
+  #skinCanvas { width:260px; height:340px; cursor:grab; }
+  #skinCanvas:active { cursor:grabbing; }
+  .skinhint { font-size:12px; color:#9fc6da; margin-top:2px; }
+  #skinName { margin-top:10px; font-size:17px; font-weight:700; color:#ffd9a3; }
+  #applySkin { margin-top:14px; padding:12px 44px; border:2px solid #ffe9a8; border-radius:13px; font-size:17px; font-weight:800; letter-spacing:3px; color:#4a2c00; background:linear-gradient(180deg,rgba(255,226,122,.85),rgba(255,157,28,.85)); box-shadow:0 4px 0 #c77400; }
+  #applySkin:active { transform:translateY(2px); box-shadow:0 2px 0 #c77400; }
+  .skinright { flex:1; display:flex; flex-direction:column; padding:20px 22px; min-width:0; }
+  .skinhead { display:flex; justify-content:space-between; align-items:center; }
+  .skinhead h3 { font-size:20px; letter-spacing:3px; }
+  #skinClose { border:none; background:transparent; color:#cfe8f5; font-size:20px; }
+  .filters { display:flex; gap:9px; margin:16px 0 14px; flex-wrap:wrap; }
+  .filters button { padding:8px 20px; border-radius:999px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.07); color:#dceef7; font-size:14px; letter-spacing:1px; transition:all .1s; }
+  .filters button:hover { background:rgba(255,180,84,.22); }
+  .filters button.sel { background:linear-gradient(180deg,rgba(255,196,107,.9),rgba(255,148,53,.9)); color:#3a1e00; font-weight:700; border-color:#ffe9a8; }
+  #skinSearch { padding:10px 18px; border-radius:999px; border:1px solid rgba(255,255,255,.3); background:rgba(4,22,36,.55); color:#fff; font-size:14px; outline:none; width:210px; }
+  #skinSearch::placeholder { color:#9fc6da; }
+  .skingrid { flex:1; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,92px); gap:12px; align-content:start; padding-right:4px; }
+  .skingrid::-webkit-scrollbar { width:8px; } .skingrid::-webkit-scrollbar-thumb { background:rgba(255,180,84,.5); border-radius:99px; }
+  .skincard { padding:10px 4px 7px; border-radius:14px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); text-align:center; transition:all .1s; }
+  .skincard:hover { background:rgba(255,180,84,.16); transform:translateY(-2px); }
+  .skincard.sel { border-color:#ffb454; background:rgba(255,180,84,.24); box-shadow:0 0 0 1px #ffb454; }
+  .skincard img { width:44px; height:88px; image-rendering:pixelated; }
+  .skincard div { font-size:11px; color:#dceef7; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* v3.2 UI 重构 */
+  #app{background-size:cover;background-position:center 38%}
+  #app::after{content:"";position:absolute;inset:auto 0 0;height:230px;background:linear-gradient(180deg,transparent,rgba(5,18,32,.55) 55%,rgba(4,14,26,.88));pointer-events:none}
+  .titlebar,.bottom,#launch,#progressWrap{z-index:2}
+  .brand h1{font-size:40px;letter-spacing:6px}
+  .brand img{width:64px;height:64px}
+  .bottom{padding:0 28px 26px}
+  .statuspill,.namebox,.membox,.ghost,.winbtns{background:rgba(10,24,40,.62);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 28px rgba(0,10,25,.35)}
+  .ghost{padding:12px 20px;font-size:15px}
+  #launch{width:280px;height:64px;font-size:26px;border-radius:18px;bottom:26px;background:linear-gradient(180deg,#ffe27a,#ffb02e 60%,#ff9d1c);box-shadow:0 6px 0 #b96a00,0 18px 38px rgba(0,0,0,.45)}
+  .vertext{opacity:.85}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+#oneClickUpdate.hasupdate{border-color:#ffb454;box-shadow:0 0 18px rgba(255,160,60,.55)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="titlebar drag">
+    <div class="brand nodrag" id="brand" title="服务器介绍">
+      <img src="logo.png" alt="">
+      <div>
+        <h1>鲸落星洲</h1>
+        <div class="ver">Minecraft 1.20.1 · Forge</div>
+      </div>
+    </div>
+    <div class="winbtns nodrag">
+      <button id="settingsBtn" title="设置">⚙</button>
+      <span class="sep"></span>
+      <button id="minBtn" title="最小化">—</button>
+      <button id="maxBtn" title="最大化/还原">▢</button>
+      <button id="closeBtn" title="关闭">✕</button>
+    </div>
+  </div>
+
+  <div class="popover" id="introPop">
+    <button class="close" data-close="introPop">✕</button>
+    <h3>鲸落星洲</h3>
+    朋友专属生存服务器，24 小时在线。<br>
+    玩法：连锁破坏 · 车万女仆 · 预制建筑<br>
+    进服需白名单：把游戏名发给服主 clarise。<br>
+    点「开始游戏」自动连接，无需填地址。
+  </div>
+  <div class="popover" id="settingsPop">
+    <button class="close" data-close="settingsPop">✕</button>
+    <h3>设置</h3>
+    启动器版本：v3.1<br>
+    游戏版本：Minecraft 1.20.1 · Forge 47.4.20<br>
+    内存与游戏名在左下角修改，自动保存。<br>
+    模组更新点「游戏更新」，启动器本身点「启动器更新」。
+  </div>
+
+  <div id="progressWrap"><div class="bar"><div id="progressBar"></div></div><div id="progressText"></div></div>
+
+  <div class="bottom">
+    <div class="leftcol">
+      <div class="netdetail" id="netDetail">
+        <div>网络质量 <b><span class="grade" id="grade">?</span><span id="quality">探测中</span></b></div>
+        <div>我的延迟 <b id="latency2">-- ms</b></div>
+        <div>抖动 / 丢包 <b id="jitter">--</b></div>
+      </div>
+      <button class="statuspill" id="statusPill" title="点击展开网络详情">
+        <span class="dot" id="dot"></span><span id="statusText">正在探测服务器…</span>
+        <span class="sep"></span>
+        <span class="bars" id="bars"><i></i><i></i><i></i><i></i></span>
+        <span id="latency">-- ms</span><span>›</span>
+      </button>
+      <div class="profile">
+        <div class="namebox">
+          <div class="avatar" id="avatarBtn" title="点击换皮肤" style="cursor:pointer"></div>
+          <input id="username" maxlength="16" placeholder="输入游戏名">
+          <span class="pencil">✎</span>
+        </div>
+        <button class="membox" id="accelBtn" title="CF 优先线路加速，自动测速选快的一条" style="cursor:pointer;color:#fff"><span>⚡</span><span id="accelText">CF加速 开</span></button>
+        <div class="memwrap">
+          <button class="membox" id="memBtn" title="内存分配">
+            <svg width="30" height="18" viewBox="0 0 30 18" fill="none" aria-hidden="true">
+              <rect x="1" y="2" width="28" height="11" rx="2" fill="rgba(255,180,84,.25)" stroke="#ffb454" stroke-width="1.6"/>
+              <rect x="4" y="5" width="5" height="5" rx="1" fill="#ffb454"/>
+              <rect x="11" y="5" width="5" height="5" rx="1" fill="#ffb454" opacity=".75"/>
+              <rect x="18" y="5" width="5" height="5" rx="1" fill="#ffb454" opacity=".5"/>
+              <path d="M5 13v3M10 13v3M15 13v3M20 13v3M25 13v3" stroke="#ffb454" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="memlabels"><small>内存分配</small><span id="memText">6 GB</span></span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="memmenu" id="memMenu">
+            <button data-mem="4096"><span>4 GB</span><small>流畅</small></button>
+            <button data-mem="6144"><span>6 GB</span><small>推荐</small></button>
+            <button data-mem="8192"><span>8 GB</span><small>拉满</small></button>
+            <button data-mem="12288"><span>12 GB</span><small>远景</small></button>
+            <button data-mem="16384"><span>16 GB</span><small>光影</small></button>
+            <button data-mem="20480"><span>20 GB</span><small>上限</small></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rightcol">
+      <div class="rightrow">
+        <button class="ghost" id="oneClickUpdate">⚡ 一键更新<span class="badge"></span></button>
+        <button class="ghost" id="diffUpdate" style="display:none">⇩ 游戏更新<span class="badge"></span></button>
+        <button class="ghost" id="launcherUpdate" style="display:none">⟳ 启动器更新<span class="badge"></span></button>
+      </div>
+      <div class="vertext" id="verText">游戏 v1.0.0 · 启动器 v3.1</div>
+    </div>
+  </div>
+  <button id="launch"><span class="play"></span><span id="launchText">开始游戏</span></button>
+</div>
+<div id="skinModal">
+  <div class="skinbox">
+    <div class="skinleft">
+      <h3>皮肤预览</h3>
+      <canvas id="skinCanvas" width="260" height="340"></canvas>
+      <div class="skinhint">拖动旋转 · 滚轮缩放</div>
+      <div id="skinName">未选择</div>
+      <button id="applySkin">使用皮肤</button>
+    </div>
+    <div class="skinright">
+      <div class="skinhead"><h3>皮肤库</h3><input id="skinSearch" placeholder="搜索皮肤名…"><button id="skinClose">✕</button></div>
+      <div class="filters" id="skinFilters"></div>
+      <div class="skingrid" id="skinGrid"></div>
+    </div>
+  </div>
+</div>
+<script src="skinview3d.bundle.js"></script>
+<script>
+  const u = document.getElementById('username');
+  let memValue = localStorage.getItem('memory') || '6144';
+  const btn = document.getElementById('launch');
+  const btnText = document.getElementById('launchText');
+  u.value = localStorage.getItem('username') || '';
+    u.onchange = () => localStorage.setItem('username', u.value.trim());
+  const memMenu = document.getElementById('memMenu');
+  const renderMem = () => {
+    document.getElementById('memText').textContent = (parseInt(memValue) / 1024) + ' GB';
+    memMenu.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.mem === memValue));
+  };
+  document.getElementById('memBtn').onclick = e => {
+    e.stopPropagation();
+    memMenu.style.display = memMenu.style.display === 'block' ? 'none' : 'block';
+  };
+  memMenu.querySelectorAll('button').forEach(b => b.onclick = () => {
+    memValue = b.dataset.mem;
+    localStorage.setItem('memory', memValue);
+    renderMem();
+    memMenu.style.display = 'none';
+  });
+  document.addEventListener('click', e => { if (!memMenu.contains(e.target)) memMenu.style.display = 'none'; });
+  renderMem();
+  let isInstalled = true;
+  let accelOn = localStorage.getItem('accel') !== 'off';
+  const accelBtn = document.getElementById('accelBtn');
+  const renderAccel = () => {
+    document.getElementById('accelText').textContent = accelOn ? 'CF加速 开' : 'CF加速 关';
+    accelBtn.style.opacity = accelOn ? '1' : '.55';
+  };
+  accelBtn.onclick = () => { accelOn = !accelOn; localStorage.setItem('accel', accelOn ? 'on' : 'off'); renderAccel(); document.getElementById('statusText').textContent = '正在测速…'; refresh(); };
+  renderAccel();
+  let running = false;
+
+  document.getElementById('minBtn').onclick = () => window.api.winControl('minimize');
+  document.getElementById('maxBtn').onclick = () => window.api.winControl('maximize');
+  document.getElementById('closeBtn').onclick = () => window.api.winControl('close');
+  const toggle = id => {
+    const el = document.getElementById(id);
+    const show = el.style.display !== 'block';
+    document.querySelectorAll('.popover').forEach(p => p.style.display = 'none');
+    el.style.display = show ? 'block' : 'none';
+  };
+  document.getElementById('settingsBtn').onclick = () => toggle('settingsPop');
+  document.getElementById('brand').onclick = () => toggle('introPop');
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => document.getElementById(b.dataset.close).style.display = 'none');
+  document.getElementById('statusPill').onclick = () => {
+    const el = document.getElementById('netDetail');
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  };
+
+  async function refresh() {
+    const s = await window.api.serverStatus(accelOn);
+    const dot = document.getElementById('dot');
+    const t = document.getElementById('statusText');
+    const bars = document.getElementById('bars');
+    if (s.online) {
+      dot.className = 'dot on';
+      t.textContent = `服务器在线　${s.players}/${s.max} 人`;
+      document.getElementById('latency').textContent = s.latency + ' ms';
+      document.getElementById('latency2').textContent = s.latency + ' ms';
+      bars.className = 'bars' + (s.grade === 'D' ? ' bad' : (s.grade === 'C' ? ' mid' : ''));
+      const g = document.getElementById('grade');
+      g.textContent = s.grade;
+      g.className = 'grade' + (s.grade === 'D' ? ' bad' : '');
+      document.getElementById('quality').textContent = s.label + (s.via ? ' · ' + s.via : '');
+      document.getElementById('jitter').textContent = `±${s.jitter} ms / ${s.loss}%`;
+    } else {
+      dot.className = 'dot off';
+      t.textContent = '服务器离线';
+      document.getElementById('latency').textContent = '-- ms';
+      document.getElementById('latency2').textContent = '-- ms';
+      bars.className = 'bars bad';
+      const g = document.getElementById('grade');
+      g.textContent = '✕'; g.className = 'grade bad';
+      document.getElementById('quality').textContent = '离线';
+      document.getElementById('jitter').textContent = '--';
+    }
+  }
+  refresh(); setInterval(refresh, 30000);
+
+  (async () => {
+    isInstalled = await window.api.installed();
+    if (!isInstalled) btnText.textContent = '下载游戏';
+  })();
+
+  let progressTimer = null;
+  window.api.onProgress(p => {
+    document.getElementById('progressWrap').style.display = 'block';
+    clearTimeout(progressTimer);
+    if (p.percent >= 100) {
+      progressTimer = setTimeout(() => document.getElementById('progressWrap').style.display = 'none', 2600);
+    }
+    document.getElementById('progressBar').style.width = p.percent + '%';
+    document.getElementById('progressText').textContent = p.text || (p.extracting
+      ? '下载完成，正在解压安装…'
+      : `已下载 ${p.doneMB.toFixed(0)} / ${p.totalMB.toFixed(0)} MB · ${p.speedMB.toFixed(1)} MB/s · ${p.percent.toFixed(1)}%`);
+  });
+  window.api.onGameExit(() => {
+    running = false;
+    scheduleChecks();
+    btn.disabled = false;
+    btnText.textContent = '开始游戏';
+  });
+
+  btn.onclick = async () => {
+    if (running) return;
+    if (!isInstalled) {
+      btn.disabled = true; btnText.textContent = '正在下载…';
+      try {
+        await window.api.downloadGame();
+        isInstalled = true;
+        document.getElementById('progressWrap').style.display = 'none';
+        btn.disabled = false; btnText.textContent = '开始游戏';
+      } catch (e) {
+        btn.disabled = false; btnText.textContent = '下载游戏';
+        alert('下载失败：' + e.message + '\n检查网络后重试');
+      }
+      return;
+    }
+    const name = u.value.trim();
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { alert('游戏名请用 3-16 位英文、数字或下划线'); return; }
+    localStorage.setItem('username', name);
+    localStorage.setItem('memory', memValue);
+    btn.disabled = true; btnText.textContent = '正在潜入…';
+    try {
+      await window.api.launch(name, parseInt(memValue), accelOn);
+      running = true;
+      scheduleChecks();
+      btnText.textContent = '游戏正在运行';
+    } catch (e) {
+      btn.disabled = false; btnText.textContent = '开始游戏';
+      alert('启动失败：' + e.message);
+    }
+  };
+
+  async function doUpdate(kind, el) {
+    if (running) { alert('游戏运行中，先退出游戏再更新'); return; }
+    const old = el.textContent;
+    el.disabled = true; el.textContent = '更新中…';
+    document.getElementById('progressWrap').style.display = 'block';
+    try {
+      const r = await window.api.update(kind);
+      document.getElementById('progressText').textContent = r;
+    } catch (e) {
+      document.getElementById('progressText').textContent = '更新失败：' + e.message;
+    }
+    el.disabled = false; el.textContent = old;
+  }
+  let checkTimer = null;
+  async function checkUpdates() {
+    try {
+      const r = await window.api.checkUpdates();
+      document.getElementById('oneClickUpdate').classList.toggle('hasupdate', !!(r.diff||r.launcher));
+      const totMB = ((r.diff?r.diffSize:0)+(r.launcher?r.launcherSize:0))/1048576;
+      document.getElementById('oneClickUpdate').textContent = totMB > 0 ? `⚡ 更新全部 (${totMB.toFixed(1)} MB)` : '⚡ 已是最新';
+      document.getElementById('diffUpdate').classList.toggle('hasupdate', !!r.diff);
+      document.getElementById('launcherUpdate').classList.toggle('hasupdate', !!r.launcher);
+      if (r.diffVersion) document.getElementById('verText').textContent = `游戏 v${r.diffVersion} · 启动器 v3.1`;
+      // 极小更新(<2MB)自动更新
+      const totalSize = (r.diff ? r.diffSize : 0) + (r.launcher ? r.launcherSize : 0);
+      const autoKey = (r.diffVersion || '') + ':' + totalSize;
+      if (!running && totalSize > 0 && window.__autoTried !== autoKey) {
+        window.__autoTried = autoKey;
+        document.getElementById('progressWrap').style.display = 'block';
+        document.getElementById('progressText').textContent = '检测到更新，自动更新中…';
+        if (r.diff) await window.api.update('diff');
+        if (r.launcher) await window.api.update('launcher');
+        document.getElementById('progressText').textContent = '更新已自动完成';
+        checkUpdates();
+      }
+    } catch (e) {}
+  }
+  function scheduleChecks() {
+    clearInterval(checkTimer);
+    checkTimer = setInterval(checkUpdates, running ? 600000 : 300000);
+  }
+  checkUpdates(); scheduleChecks();
+  // ---- skin library ----
+  let skinItems = [], skinViewer = null, selectedSkin = localStorage.getItem('skin') || null, skinCat = '全部';
+  function renderAvatar(skinName) {
+    if (!skinName) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 8; c.height = 8;
+      const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 8, 8, 8, 8, 0, 0, 8, 8);
+      ctx.drawImage(img, 40, 8, 8, 8, 0, 0, 8, 8);
+      const av = document.getElementById('avatarBtn');
+      av.style.backgroundImage = `url(${c.toDataURL()})`;
+      av.style.backgroundSize = 'cover';
+    };
+    img.src = `skins/${skinName}.png`;
+  }
+  if (selectedSkin) renderAvatar(selectedSkin);
+  async function loadSkins() {
+    if (skinItems.length) return;
+    skinItems = await (await fetch('skins/skins.json')).json();
+    const cats = ['全部', ...new Set(skinItems.map(i => i.cat))];
+    const fbox = document.getElementById('skinFilters');
+    cats.forEach(c => {
+      const b = document.createElement('button');
+      b.textContent = c;
+      if (c === skinCat) b.className = 'sel';
+      b.onclick = () => { skinCat = c; fbox.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); renderSkins(); };
+      fbox.appendChild(b);
+    });
+    renderSkins();
+  }
+  function renderSkins() {
+    const q = document.getElementById('skinSearch').value.trim().toLowerCase();
+    const grid = document.getElementById('skinGrid');
+    grid.innerHTML = '';
+    skinItems.filter(i => (skinCat === '全部' || i.cat === skinCat) && i.name.toLowerCase().includes(q))
+      .forEach(i => {
+        const card = document.createElement('button');
+        card.className = 'skincard' + (i.name === selectedSkin ? ' sel' : '');
+        card.innerHTML = `<img src="skins/preview/${i.name}.png"><div>${i.name}</div>`;
+        card.onclick = () => selectSkin(i.name);
+        grid.appendChild(card);
+      });
+  }
+  function selectSkin(name) {
+    selectedSkin = name;
+    document.getElementById('skinName').textContent = name;
+    document.querySelectorAll('.skincard').forEach(c => c.classList.toggle('sel', c.textContent.trim() === name));
+    if (skinViewer) skinViewer.loadSkin(`skins/${name}.png`);
+  }
+  document.getElementById('skinSearch').oninput = renderSkins;
+  document.getElementById('avatarBtn').onclick = async () => {
+    document.getElementById('skinModal').style.display = 'flex';
+    await loadSkins();
+    if (!skinViewer) {
+      skinViewer = new skinview3d.SkinViewer({ canvas: document.getElementById('skinCanvas'), width: 260, height: 340 });
+      skinViewer.controls.enableZoom = true;
+      skinViewer.animation = new skinview3d.WalkingAnimation();
+      skinViewer.animation.speed = 0.6;
+    }
+    if (selectedSkin) selectSkin(selectedSkin);
+    else if (skinItems.length) selectSkin(skinItems[0].name);
+  };
+  document.getElementById('skinClose').onclick = () => document.getElementById('skinModal').style.display = 'none';
+  document.getElementById('skinModal').onclick = e => { if (e.target.id === 'skinModal') e.target.style.display = 'none'; };
+  document.getElementById('applySkin').onclick = async () => {
+    const name = u.value.trim();
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { alert('先在左下角填好游戏名，再选皮肤'); return; }
+    try {
+      await window.api.applySkin(selectedSkin, name);
+      localStorage.setItem('skin', selectedSkin);
+      renderAvatar(selectedSkin);
+      document.getElementById('skinModal').style.display = 'none';
+      document.getElementById('progressWrap').style.display = 'block';
+      document.getElementById('progressBar').style.width = '100%';
+      document.getElementById('progressText').textContent = `皮肤「${selectedSkin}」已应用，进游戏生效`;
+      setTimeout(() => document.getElementById('progressWrap').style.display = 'none', 2600);
+    } catch (e) { alert('应用失败：' + e.message); }
+  };
+  document.getElementById('oneClickUpdate').onclick = async () => {
+      const el = document.getElementById('oneClickUpdate');
+      el.disabled = true; el.textContent = '一键更新中…';
+      try { await window.api.update('diff'); await window.api.update('launcher'); el.textContent = '⚡ 一键更新'; }
+      catch (e) { document.getElementById('progressText').textContent = '一键更新失败：' + e.message; el.textContent = '⚡ 一键更新'; }
+      el.disabled = false;
+    };
+    document.getElementById('diffUpdate').onclick = e => doUpdate('diff', e.currentTarget);
+  document.getElementById('launcherUpdate').onclick = e => doUpdate('launcher', e.currentTarget);
+</script>
+</body>
+</html>
