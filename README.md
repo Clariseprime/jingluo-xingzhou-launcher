@@ -16,6 +16,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A?style=flat-square&logo=minecraft&logoColor=white)
 ![Forge](https://img.shields.io/badge/Forge-47.4.20-1E2D4D?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
 [**⬇️ 下载最新版**](https://github.com/Clariseprime/jingluo-xingzhou-launcher/releases/latest) · [更新日志](CHANGELOG.md) · [报告问题](https://github.com/Clariseprime/jingluo-xingzhou-launcher/issues)
 
@@ -24,6 +25,8 @@
 </div>
 
 ---
+
+[功能](#-功能) · [工作原理](#-工作原理) · [技术栈](#-技术栈) · [自行部署](#-自行部署) · [常见问题](#-常见问题) · [路线图](#-路线图) · [参与贡献](#-参与贡献)
 
 ## ✨ 这是什么
 
